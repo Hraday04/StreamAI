@@ -1,0 +1,21 @@
+import mongoose from "mongoose";
+
+const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(process.env.MONGO_URI, {
+      // Modern Mongoose doesn't need deprecated options,
+      // but we ensure reliable connection handling.
+      serverSelectionTimeoutMS: 5000,
+    });
+    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+  } catch (error) {
+    console.error(`❌ MongoDB Connection Error: ${error.message}`);
+    process.exit(1);
+  }
+};
+
+mongoose.connection.on("disconnected", () => {
+  console.warn("⚠️ MongoDB disconnected! Attempting to reconnect...");
+});
+
+export default connectDB;
